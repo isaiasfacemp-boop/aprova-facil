@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aprova Fácil</title>
 <meta name="claude:search" content="Aplicativo de aprovação de etapas de projeto pelo celular. Quem presta o serviço cadastra sua empresa (nome, logo, cor, WhatsApp), monta o envio com os ambientes e gera um link para o cliente. O cliente toca em Aprovo ou Quero ajustar em cada ambiente e recebe uma confirmação com código e dossiê para mandar no WhatsApp. Visual editorial em tons de creme. Também chamado de aprovação de projetos, ata de aprovação, white label.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%2216%22 fill=%22%231d1a17%22/%3E%3Cpath fill=%22%23f6f2ea%22 fill-rule=%22evenodd%22 d=%22M25.5 12 L30.5 12 L44 46 L46.5 46 L46.5 49 L36 49 L36 46 L38 46 L35.5 39 L20.5 39 L18 46 L20 46 L20 49 L9.5 49 L9.5 46 L12 46 Z M22 34 L34 34 L28 18.5 Z%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2213%22 fill=%22%23b23a2e%22/%3E%3Cpath d=%22M44 50 L48.5 54.5 L56.5 45%22 fill=%22none%22 stroke=%22%23f6f2ea%22 stroke-width=%223.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <style>
@@ -16,6 +17,8 @@ em{font-family:var(--serif);font-style:italic;color:var(--brand)}
 h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
 .wrap{max-width:780px;margin:0 auto;padding:28px 18px 80px}
 .top h1{font-size:34px;line-height:1.1}.top p{color:var(--mut);margin:8px 0 0}
+.brandlogo{display:flex;align-items:center;gap:12px;margin-bottom:18px}.brandlogo span{font-weight:500;font-size:26px;letter-spacing:-.01em}.brandlogo b{font-weight:500;color:var(--brand)}
+@media (prefers-color-scheme:dark){.brandlogo svg rect{fill:#f6f2ea}.brandlogo svg path:nth-of-type(1){fill:#1d1a17}.brandlogo svg path:nth-of-type(2){stroke:#1d1a17}}
 .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px}
 .card h2{font-size:22px;margin:2px 0 14px}
@@ -117,7 +120,7 @@ function render(){
   if(!prj()||prj().empresaId!==e.id)S.pSel=pp[0]?.id||null;
   const p=prj();
   $('#app').innerHTML=`<div class="wrap">
-  <div class="top"><div class="eyebrow">Aprova Fácil</div><h1>O cliente aprova <em>pelo celular</em></h1>
+  <div class="top"><div class="brandlogo"><svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="#1d1a17"/><path fill="#f6f2ea" fill-rule="evenodd" d="M25.5 12 L30.5 12 L44 46 L46.5 46 L46.5 49 L36 49 L36 46 L38 46 L35.5 39 L20.5 39 L18 46 L20 46 L20 49 L9.5 49 L9.5 46 L12 46 Z M22 34 L34 34 L28 18.5 Z"/><circle cx="50" cy="50" r="13" fill="#b23a2e"/><path d="M44 50 L48.5 54.5 L56.5 45" fill="none" stroke="#f6f2ea" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>aprova<b>fácil</b></span></div><h1>O cliente aprova <em>pelo celular</em></h1>
   <p>Cadastre qualquer empresa, monte o envio, mande o link no WhatsApp e receba a confirmação com código.</p></div>
 
   <div class="card"><div class="eyebrow">1 · Empresa</div><h2>Marca que o cliente vai ver</h2>
