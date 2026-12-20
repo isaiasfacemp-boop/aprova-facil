@@ -67,6 +67,7 @@ button.dng{color:#b3261e}
 .img{width:100%;aspect-ratio:4/3;border-radius:12px;object-fit:cover;background:color-mix(in srgb,var(--brand) 10%,var(--card));border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-size:24px;color:var(--brand);text-align:center;padding:14px}
 .two{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-top:14px}
 .two button{padding:14px;border-radius:10px;font-weight:500}
+.two.fin{margin-top:22px}.two.fin .solid{background:var(--brand);color:#fff;border:0;font-size:16px}.two.fin .lt{background:transparent;border:1px solid var(--line,#8886);color:var(--ink)}
 .two .ap{background:var(--okbg);border:0;color:var(--ink)}
 .back{background:none;border:0;padding:0;color:var(--mut);font-size:13px;margin-bottom:8px}
 .sum{list-style:none;padding:0;margin:14px 0}
@@ -128,6 +129,8 @@ function smallLogo(src){return new Promise(res=>{if(!src)return res(null);const 
     if(bytes.length<=4500||sc===.45)return res({bin:bytes,mime})}};im.src=src})}
 const baseUrl=()=>S.base||location.href.split('#')[0];
 const mf=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,11);if(!d)return'';if(d.length<=2)return'('+d;if(d.length<=6)return`(${d.slice(0,2)}) ${d.slice(2)}`;if(d.length<=10)return`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`};
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fixAno=v=>{if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return hoje();const y=new Date().getFullYear(),a=+v.slice(0,4);return(a<y||a>y+1)?y+v.slice(4):v};
 const dOk=v=>!v||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&+v.slice(0,4)>=2000&&+v.slice(0,4)<=2100);
 const phone=v=>{let d=String(v||'').replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;return d};
 const wa=(num,txt)=>'https://wa.me/'+phone(num)+'?text='+encodeURIComponent(txt);
@@ -157,6 +160,8 @@ async function attach(p,k,f){
   }catch(x){a.fid='';a.ft='';a.err='Não foi possível enviar ('+x.message+'). Abra o app pelo endereço do site e tente de novo.'}
   save();render()}
 const capFirst=v=>v.replace(/^(\s*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
+const MIUDAS=new Set(['da','de','do','das','dos','e']);
+const capNome=v=>v.replace(/(^|\s)(\p{L}+)/gu,(m,a,w,i)=>{const lw=w.toLowerCase();return a+((i>0&&MIUDAS.has(lw))?lw:w[0].toUpperCase()+w.slice(1))});
 const capList=v=>v.replace(/(^|,)(\s*)(\p{L})/gu,(m,a,b,c)=>a+b+c.toUpperCase());
 function capInput(i,fn){const pos=i.selectionStart,v=fn(i.value);if(v!==i.value){i.value=v;try{i.setSelectionRange(pos,pos)}catch(x){}}}
 function logoSection(e){
@@ -188,7 +193,7 @@ function render(){
    <div class="row"><div><label>Envios desta empresa</label><select id="selP">${pp.map(x=>`<option value="${x.id}" ${p&&x.id===p.id?'selected':''}>${esc(x.projeto||'Sem nome')} — ${esc(x.etapa)}</option>`).join('')||'<option>Nenhum ainda</option>'}</select></div>
    <div style="flex:0 0 auto;display:flex;gap:8px"><button id="newP">+ Novo</button>${p?'<button id="delP" class="dng">Excluir</button>':''}</div></div>
    ${p?`<div class="row"><div><label>Cliente</label><input data-p="cliente" autocapitalize="sentences" value="${esc(p.cliente)}"></div><div><label>WhatsApp do cliente</label><input data-p="fone" inputmode="tel" maxlength="15" placeholder="(77) 98888-7777" value="${esc(mf(p.fone))}"></div></div>
-   <div class="row"><div><label>Projeto</label><input data-p="projeto" autocapitalize="sentences" value="${esc(p.projeto)}"></div><div><label>Etapa a aprovar</label><input data-p="etapa" autocapitalize="sentences" value="${esc(p.etapa)}"></div><div><label>Data da reunião</label><input type="date" data-p="reuniao" min="2000-01-01" max="2100-12-31" value="${esc(dOk(p.reuniao)?p.reuniao:'')}"></div></div>
+   <div class="row"><div><label>Projeto</label><input data-p="projeto" autocapitalize="sentences" value="${esc(p.projeto)}"></div><div><label>Etapa a aprovar</label><input data-p="etapa" autocapitalize="sentences" value="${esc(p.etapa)}"></div><div><label>Data da reunião</label><input type="date" data-p="reuniao" min="${new Date().getFullYear()}-01-01" max="${new Date().getFullYear()+1}-12-31" value="${esc(fixAno(p.reuniao))}"></div></div>
    <label>Etapas do projeto (separadas por vírgula, aparecem na barra de progresso)</label><input data-p="etapas" autocapitalize="sentences" value="${esc(p.etapas)}">
    <label>Ambientes / itens (o cliente aprova um por um)</label><div id="ambs">${p.ambientes.map((a,i)=>`<div class="amb" style="flex-wrap:wrap">${a.fid&&a.ft==='pdf'?'<span class="thumb" style="display:grid;place-items:center;font-size:11px;font-weight:600">PDF</span>':(a.img?`<img class="thumb" src="${a.img}" alt="">`:'<span class="thumb"></span>')}<input type="text" data-a="${i}" autocapitalize="sentences" value="${esc(a.n)}" placeholder="Nome do ambiente"><label class="sm" style="margin:0"><input type="file" accept="image/*,application/pdf" data-img="${i}" style="display:none"><span class="btnlike" style="border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap">Foto ou PDF</span></label><button class="sm dng" data-rm="${i}">✕</button><span data-st="${i}" class="note" style="flex-basis:100%;margin:0 0 0 48px;font-size:12px">${a.fid?'Enviado ✓ '+esc(a.fname||''):''}${a.err?esc(a.err):''}</span></div>`).join('')}</div>
    <div class="btns"><button id="addA">+ Ambiente</button></div>
@@ -206,16 +211,16 @@ function bind(){
   $('#selE').onchange=ev=>{S.eSel=ev.target.value;save();render()};
   $('#newE').onclick=()=>{const n={id:uid(),nome:'Nova empresa',sub:'',resp:'',cargo:'Responsável',whats:'',cor:'#3a5a8c',logo:''};S.empresas.push(n);S.eSel=n.id;save();render()};
   const dE=$('#delE');if(dE)dE.onclick=()=>{S.projetos=S.projetos.filter(x=>x.empresaId!==e.id);S.empresas=S.empresas.filter(x=>x.id!==e.id);S.eSel=S.empresas[0].id;save();render()};
-  document.querySelectorAll('[data-e]').forEach(i=>i.oninput=()=>{if(i.dataset.e==='whats')i.value=mf(i.value);else if(i.dataset.e!=='cor')capInput(i,capFirst);e[i.dataset.e]=i.value;save()});
+  document.querySelectorAll('[data-e]').forEach(i=>i.oninput=()=>{if(i.dataset.e==='whats')i.value=mf(i.value);else if(i.dataset.e!=='cor')capInput(i,['nome','sub','resp'].includes(i.dataset.e)?capNome:capFirst);e[i.dataset.e]=i.value;save()});
   const lg=$('#logo');if(lg)lg.onchange=ev=>{const f=ev.target.files[0];if(f)fileToData(f,300,d=>{pendLogo={id:e.id,d};render()},'png')};
   const ul=$('#useLogo');if(ul)ul.onclick=()=>{e.logo=pendLogo.d;pendLogo=null;save();render()};
   const ol=$('#otherLogo');if(ol)ol.onclick=()=>{pendLogo=null;render()};
   const rl=$('#rmLogo');if(rl)rl.onclick=()=>{e.logo='';save();render()};
   const sp=$('#selP');if(sp)sp.onchange=ev=>{S.pSel=ev.target.value;save();render()};
-  $('#newP').onclick=()=>{const n={id:uid(),empresaId:e.id,cliente:'',fone:'',projeto:'',etapa:'Estudo preliminar',reuniao:'',etapas:'Estudo preliminar, Anteprojeto, Entrega',ambientes:[{n:'',img:''}]};S.projetos.push(n);S.pSel=n.id;save();render()};
+  $('#newP').onclick=()=>{const n={id:uid(),empresaId:e.id,cliente:'',fone:'',projeto:'',etapa:'Estudo preliminar',reuniao:hoje(),etapas:'Estudo preliminar, Anteprojeto, Entrega',ambientes:[{n:'',img:''}]};S.projetos.push(n);S.pSel=n.id;save();render()};
   if(!p)return;
   $('#delP').onclick=()=>{S.projetos=S.projetos.filter(x=>x.id!==p.id);S.pSel=null;save();render()};
-  document.querySelectorAll('[data-p]').forEach(i=>{i.oninput=()=>{if(i.dataset.p==='fone')i.value=mf(i.value);else if(i.dataset.p==='etapas')capInput(i,capList);else if(i.dataset.p!=='reuniao')capInput(i,capFirst);if(i.dataset.p==='reuniao'&&!dOk(i.value))return;p[i.dataset.p]=i.value;save()};if(i.dataset.p==='reuniao')i.onchange=()=>{if(!dOk(i.value)){i.value='';p.reuniao='';save()}}});
+  document.querySelectorAll('[data-p]').forEach(i=>{i.oninput=()=>{if(i.dataset.p==='fone')i.value=mf(i.value);else if(i.dataset.p==='etapas')capInput(i,capList);else if(i.dataset.p!=='reuniao')capInput(i,i.dataset.p==='cliente'?capNome:capFirst);if(i.dataset.p==='reuniao'&&!dOk(i.value))return;p[i.dataset.p]=i.value;save()};if(i.dataset.p==='reuniao')i.onchange=()=>{i.value=fixAno(i.value);p.reuniao=i.value;save()}});
   document.querySelectorAll('[data-a]').forEach(i=>i.oninput=()=>{capInput(i,capFirst);p.ambientes[i.dataset.a].n=i.value;save()});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{p.ambientes.splice(b.dataset.rm,1);save();render()});
   document.querySelectorAll('[data-img]').forEach(i=>i.onchange=ev=>{const f=ev.target.files[0];if(f)attach(p,i.dataset.img,f)});
@@ -223,10 +228,12 @@ function bind(){
   $('#base').oninput=ev=>{S.base=ev.target.value.trim();save()};
   $('#gen').onclick=async()=>{
     if(!p.ambientes.some(a=>a.n.trim())){$('#genOut').innerHTML='<p class="note">Coloque pelo menos um ambiente.</p>';return}
-    const dd=dataFor(e,p,false);dd.p.v=uid();const sm=await smallLogo(e.logo);const link=baseUrl().split('#')[0]+'#a-'+await enc(dd,sm&&sm.bin,sm&&sm.mime);
+    const dd=dataFor(e,p,false);dd.p.v=uid();const sm=await smallLogo(e.logo);const base0=baseUrl().split('#')[0],tok=await enc(dd,sm&&sm.bin,sm&&sm.mime);let link=base0+'#a-'+tok;
+    try{let same=false;try{same=new URL(base0).origin===location.origin}catch(x){}
+      if(same&&/^https?:/.test(location.protocol)){const r=await fetch('/api/link',{method:'POST',headers:{'content-type':'text/plain'},body:tok});if(r.ok){const j=await r.json();if(j.id)link=base0+'#s-'+j.id}}}catch(x){}
     const msg=`Olá, ${p.cliente||'tudo bem'}! Segue o link para aprovar ${p.etapa?'o '+p.etapa.toLowerCase():'a etapa'} do projeto ${p.projeto}. É rapidinho!\n${link}`;
     S.ultimo={link,msg,fone:p.fone,cliente:p.cliente,projeto:p.projeto,snap:JSON.parse(JSON.stringify(p))};
-    Object.assign(p,{cliente:'',fone:'',projeto:'',reuniao:'',etapa:'Estudo preliminar',etapas:'Estudo preliminar, Anteprojeto, Entrega',ambientes:[{n:'',img:''}]});
+    Object.assign(p,{cliente:'',fone:'',projeto:'',reuniao:hoje(),etapa:'Estudo preliminar',etapas:'Estudo preliminar, Anteprojeto, Entrega',ambientes:[{n:'',img:''}]});
     save();render();
   };
   showUlt();
@@ -260,7 +267,9 @@ function openCli(data,preview){
   const {e,p}=data,key='ap:'+p.id+':'+(p.v||'')+(preview?':prev':'');
   const am=p.am.map(a=>typeof a==='string'?{n:a,img:''}:a);
   let st={step:0,dec:{},nota:{}},done=null;
-  if(!preview){try{done=S.aprov[key]||null}catch(x){}}
+  let later=false;
+  if(!preview){try{done=S.aprov[key]||null;const pg=(S.prog||{})[key];if(pg&&!done)st=Object.assign(st,pg)}catch(x){}}
+  const keep=()=>{if(preview||done)return;try{S.prog=S.prog||{};S.prog[key]={step:st.step,dec:st.dec,nota:st.nota,nome:st.nome||''};save()}catch(x){}};
   const ini=(e.r||e.n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   const wm=e.l?`<img class="logo" style="height:40px" src="${e.l}" alt="${esc(e.n)}">`:`<div class="wm">${esc(e.n.split(' ')[0])}</div><div class="wmsub">${esc(e.s||e.n)}</div>`;
   const idx=Math.max(0,p.es.findIndex(x=>x.toLowerCase()===(p.et||'').toLowerCase()));
@@ -270,6 +279,9 @@ function openCli(data,preview){
   function draw(){
     const n=am.length;let h='';
     if(done)h=doneView();
+    else if(later)h=`<div>${wm}</div><div class="eyebrow" style="margin-top:30px">Tudo bem</div><h1>Sem <em>pressa</em></h1>
+      <p>Guardamos o que você já marcou neste aparelho. Quando quiser terminar, é só abrir o mesmo link de novo e confirmar.</p>
+      <button class="big" id="back2">Voltar e confirmar agora</button>`;
     else if(st.step===0)h=`<div>${wm}</div><div class="eyebrow" style="margin-top:34px">Aprovação de etapa</div>
       <h1>Aprovar <em>${esc(p.et||'a etapa')}</em></h1><p>Toque em <b>Aprovo</b> ou <b>Quero ajustar</b> em cada item. É super rápido.</p>
       <p style="font-size:13px">${esc(p.pr)}${p.c?' · '+esc(p.c):''}${p.re?' · Reunião de '+p.re.split('-').reverse().join('/'):''}</p>
@@ -285,9 +297,10 @@ function openCli(data,preview){
     else h=`${head(1)}<div class="eyebrow">Revisão final</div><h1 style="font-size:28px">Confira e <em>confirme</em></h1>
       <ul class="sum">${am.map((a,i)=>`<li><span class="tag ${st.dec[i]==='aj'?'aj':''}">${st.dec[i]==='aj'?'Ajustar':'Aprovo'}</span><div><b>${esc(a.n)}</b>${st.dec[i]==='aj'&&st.nota[i]?`<div style="font-size:13px;color:var(--mut)">${esc(st.nota[i])}</div>`:''}</div></li>`).join('')}</ul>
       <label>Seu nome</label><input id="nm" autocapitalize="words" value="${esc(st.nome||p.c||'')}" placeholder="Nome de quem aprova">
-      <button class="big solid" id="fin">Confirmar</button>`;
+      <div class="two fin"><button class="lt" id="later">Fazer depois</button><button class="solid" id="fin">Confirmar</button></div>`;
     el.innerHTML=pb+`<div class="phone" style="--brand:${esc(e.c)}">${h}</div>`;
     el.style.setProperty('--brand',e.c);
+    if(!later&&st.step>0)keep();
     wire(n);updInst();
   }
   function wire(n){
@@ -299,8 +312,10 @@ function openCli(data,preview){
     if(g('ap'))g('ap').onclick=()=>{st.dec[st.step-1]='ap';next()};
     if(g('aj'))g('aj').onclick=()=>{st.dec[st.step-1]='aj';draw()};
     if(g('okaj'))g('okaj').onclick=()=>{st.nota[st.step-1]=g('nt').value;next()};
-    if(g('nm'))g('nm').oninput=()=>capInput(g('nm'),capFirst);
+    if(g('nm'))g('nm').oninput=()=>capInput(g('nm'),capNome);
     if(g('nt'))g('nt').oninput=()=>capInput(g('nt'),capFirst);
+    if(g('later'))g('later').onclick=()=>{const v=g('nm').value.trim();if(v)st.nome=v;keep();later=true;draw();el.scrollTo(0,0)};
+    if(g('back2'))g('back2').onclick=()=>{later=false;draw()};
     if(g('fin'))g('fin').onclick=()=>{st.nome=g('nm').value.trim();if(!st.nome){g('nm').focus();g('nm').style.borderColor='#b3261e';return}finish()};
   }
   function finish(){
@@ -309,7 +324,7 @@ function openCli(data,preview){
     const lines=am.map((a,i)=>st.dec[i]==='aj'?`✎ ${a.n}${st.nota[i]?' — ajuste: '+st.nota[i]:''}`:`✓ ${a.n}`);
     done={code,when:fmt(when),nome:st.nome,ajs:ajs.length,lines,
       msg:`${ajs.length?'✏️ AJUSTES SOLICITADOS':'✅ ETAPA APROVADA'}\nProjeto: ${p.pr}\nEtapa: ${p.et}\n${lines.join('\n')}\nCliente: ${st.nome}\n${ajs.length?'Registrado':'Aprovado'} em: ${fmt(when)}\nCódigo: ${code}`};
-    if(!preview){try{S.aprov[key]=done;save()}catch(x){}
+    if(!preview){try{S.aprov[key]=done;if(S.prog)delete S.prog[key];save()}catch(x){}
       const ids=am.map(a=>a&&a.f).filter(Boolean);
       if(ids.length){try{fetch('/api/done',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ids}),keepalive:true}).catch(()=>{})}catch(x){}}}
     draw();el.scrollTo(0,0);
@@ -332,6 +347,10 @@ function openCli(data,preview){
 /* ---------- rota ---------- */
 async function route(){
   const h=location.hash.slice(1);
+  if(h.startsWith('s-')){
+    try{const r=await fetch('/api/link/'+encodeURIComponent(h.slice(2)));if(!r.ok)throw 0;const d=await dec(await r.text());openCli(d,false);return}
+    catch(x){$('#app').innerHTML='<div class="wrap"><div class="card"><h2>Link inválido</h2><p class="note">Peça um novo link para quem enviou.</p></div></div>';return}
+  }
   if(h.startsWith('a-')){
     try{const d=await dec(h.slice(2));openCli(d,false);return}
     catch(x){$('#app').innerHTML='<div class="wrap"><div class="card"><h2>Link inválido</h2><p class="note">Peça um novo link para quem enviou.</p></div></div>';return}
